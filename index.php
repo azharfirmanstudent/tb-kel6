@@ -25,7 +25,7 @@ echo json_encode($data);
 }
 $path = parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH);
 $method = $_SERVER["REQUEST_METHOD"];
-if ($path === "/healthz") { // dangkal: proses hidup
+if ($path === "/sehat") { // dangkal: proses hidup
 json(["status" => "ok"]);
 } elseif ($path === "/health") { // dalam: cek database, maks. 3 detik
 try {
