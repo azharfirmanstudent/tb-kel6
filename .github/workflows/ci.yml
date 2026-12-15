@@ -25,4 +25,8 @@ jobs:
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" \
             | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          docker push "$IMAGE"
+          docker push "$IMAGE"      - name: Deploy
+        if: github.event_name == 'push'
+        run: >-
+          curl -fsS -X POST -G "${{ secrets.RENDER_DEPLOY_HOOK }}"
+          --data-urlencode "imgURL=$IMAGE"
