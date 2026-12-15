@@ -2,6 +2,7 @@
 services:
   app:
     build: .
+    image: ${IMAGE:-tb-app:dev} # P10: di CI = image yang diuji lalu di-push
     ports:
       - "8080:8080"
     environment:
