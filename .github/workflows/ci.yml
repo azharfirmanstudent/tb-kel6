@@ -1,4 +1,3 @@
-
 name: ci-cd
 
 on:
@@ -35,12 +34,9 @@ jobs:
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" \
             | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          docker push "$IMAGE"      - name: Deploy
-        if: github.event_name == 'push'
-        run: >-
-          curl -fsS -X POST -G "${{ secrets.RENDER_DEPLOY_HOOK }}"
-          --data-urlencode "imgURL=$IMAGE"
-            - name: Deploy
+          docker push "$IMAGE"
+
+      - name: Deploy
         if: github.event_name == 'push'
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
