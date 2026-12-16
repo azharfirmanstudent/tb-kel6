@@ -35,10 +35,47 @@ jobs:
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" \
             | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+<<<<<<< HEAD
           docker push "$IMAGE"
 
       - name: Deploy
+=======
+          docker push "$IMAGE"      - name: Deploy
         if: github.event_name == 'push'
         run: >-
           curl -fsS -X POST -G "${{ secrets.RENDER_DEPLOY_HOOK }}"
           --data-urlencode "imgURL=$IMAGE"
+            - name: Deploy
+>>>>>>> 64bc8ea (ci: tambah langkah Deploy ke Railway)
+        if: github.event_name == 'push'
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          RAILWAY_SERVICE_ID: ${{ secrets.RAILWAY_SERVICE_ID }}
+          RAILWAY_ENVIRONMENT_ID: ${{ secrets.RAILWAY_ENVIRONMENT_ID }}
+        run: |
+          set -euo pipefail
+          API=https://backboard.railway.com/graphql/v2
+
+          call() {
+            RES=$(curl -fsS -X POST "$API" \
+              -H "Project-Access-Token: $RAILWAY_TOKEN" \
+              -H "Content-Type: application/json" \
+              -d "$1")
+            echo "$RES"
+            echo "$RES" | jq -e '.errors == null' > /dev/null
+          }
+
+          # 1. Ganti image service ke tag yang baru saja dites dan di-push
+          call "$(jq -n \
+            --arg env "$RAILWAY_ENVIRONMENT_ID" \
+            --arg svc "$RAILWAY_SERVICE_ID" \
+            --arg img "$IMAGE" \
+            '{query:"mutation($env:String!,$svc:String!,$img:String!){serviceInstanceUpdate(environmentId:$env,serviceId:$svc,input:{source:{image:$img}})}",
+              variables:{env:$env,svc:$svc,img:$img}}')"
+
+          # 2. Redeploy supaya tag baru dijalankan
+          call "$(jq -n \
+            --arg env "$RAILWAY_ENVIRONMENT_ID" \
+            --arg svc "$RAILWAY_SERVICE_ID" \
+            '{query:"mutation($env:String!,$svc:String!){serviceInstanceRedeploy(environmentId:$env,serviceId:$svc)}",
+              variables:{env:$env,svc:$svc}}')"
