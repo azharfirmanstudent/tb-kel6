@@ -10,7 +10,7 @@ Platform yang menghubungkan penumpang dan pengemudi ojek di sekitar kampus (anta
 |24161562025|Wildan Ahmad Hibatullaah|Perancang diagram|
 
 ## Aplikasi dasar
-Buku tamu dari repo cc-NIM-app milik azharfirmanstudent(Xwezee), dipilih karena paling rapi, docker compose jalan lancar, manifest P8 sudah teruji di kind.
+Buku tamu dari repo cc-NIM-app milik azharfirmanstudent, dipilih karena paling rapi, docker compose jalan lancar, manifest P8 sudah teruji di kind. 
 
 ## Cara menjalankan
 - Docker compose (P7): docker compose up -d --build, buka localhost:8080
