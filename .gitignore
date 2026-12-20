@@ -3,3 +3,5 @@
 id_ed25519*
 *.dump
 *.tfstat
+
+vendor/
