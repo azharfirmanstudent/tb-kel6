@@ -49,16 +49,12 @@ if ($path === "/healthz") { // dangkal: proses hidup
     }
 
 } elseif ($path === "/tamu" && $method === "POST") {
-    $nama = trim($_POST["nama"] ?? "");
-    if ($nama === "") {
-        http_response_code(400);
-        echo "nama wajib diisi";
-        exit;
-    }
-    $st = db()->prepare("INSERT INTO tamu (nama) VALUES (?)"); // ? = parameter
-    $st->execute([mb_substr($nama, 0, 80)]);
-    header("Location: /", true, 302);
-
+$nama = $_POST["nama"] ?? "";
+$nama = is_string($nama) ? trim($nama) : ""; // F-04: array ditolak
+if ($nama === "") { http_response_code(400); echo "nama wajib diisi"; exit; }
+$st = db()->prepare("INSERT INTO tamu (nama) VALUES (?)"); // ? = parameter
+$st->execute([mb_substr($nama, 0, 80)]);
+header("Location: /", true, 302);
 } elseif ($path === "/") {
     $sql  = "SELECT nama, waktu FROM tamu ORDER BY id DESC LIMIT 20";
     $rows = db()->query($sql)->fetchAll();
@@ -81,6 +77,6 @@ if ($path === "/healthz") { // dangkal: proses hidup
     json(["tamu" => (int) $n]);
 
 } else {
-    http_response_code(404);
-    echo "Halaman tidak ditemukan";
+http_response_code(404);
+echo "Halaman tidak ditemukan";
 }
